@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iiiponggg บันทึกรายรับ-รายจ่าย</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="iiiponggg">
+<meta name="theme-color" content="#ff8fb8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff4f8;--surface:#fff;--ink:#4a3552;--muted:#9a8aa3;--line:#f0dce8;
+  --pink:#ff8fb8;--pink-s:#ffe0ec;--mint:#7fe0c3;--mint-s:#d9f8ee;
+  --sky:#8cc8ff;--sky-s:#dff0ff;--lilac:#b69cff;--lilac-s:#ebe3ff;
+  --red:#ff6b8a;--shadow:#f1c9dc;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#231a2b;--surface:#322540;--ink:#fbeef6;--muted:#b9a6c4;--line:#47345a;
+  --pink-s:#51304a;--mint-s:#21433d;--sky-s:#263e56;--lilac-s:#403060;--shadow:#150f1b;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#231a2b;--surface:#322540;--ink:#fbeef6;--muted:#b9a6c4;--line:#47345a;
+  --pink-s:#51304a;--mint-s:#21433d;--sky-s:#263e56;--lilac-s:#403060;--shadow:#150f1b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Mali","Prompt","Noto Sans Thai",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(circle at 10% 8%,var(--pink-s) 0,transparent 30%),radial-gradient(circle at 92% 30%,var(--sky-s) 0,transparent 28%),radial-gradient(circle at 20% 90%,var(--mint-s) 0,transparent 30%)}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 120px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top h1{font-size:1.35rem;margin:0;display:flex;gap:8px;align-items:center}
+.sync{font-size:.78rem;color:var(--muted);margin:-4px 4px 12px}
+.theme{border:0;background:var(--surface);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:1.2rem;box-shadow:0 3px 0 var(--shadow)}
+
+/* hero */
+.hero{position:relative;background:linear-gradient(135deg,var(--pink),var(--lilac));border-radius:32px;padding:26px 24px;color:#fff;box-shadow:0 8px 0 var(--shadow);overflow:hidden;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero small{opacity:.92;font-size:.95rem}
+.hero .amt{font-size:clamp(2rem,8vw,3.2rem);font-weight:700;line-height:1.15;margin:4px 0 14px;text-shadow:0 3px 0 rgba(0,0,0,.12);word-break:break-all}
+.pig{font-size:5.2rem;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12));animation:bob 3s ease-in-out infinite;user-select:none;cursor:pointer}
+.pig.hop{animation:hop .6s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+@keyframes hop{30%{transform:translateY(-26px) scale(1.15)}60%{transform:scale(.92,1.08)}}
+.hero::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.16);right:-40px;top:-50px}
+
+.btn{border:0;border-radius:999px;padding:11px 20px;font-weight:600;cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:0 4px 0 rgba(0,0,0,.14)}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.14)}
+.btn:focus-visible,.theme:focus-visible,.chip:focus-visible,.tab:focus-visible,.del:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn.white{background:#fff;color:#c2559a}
+.btn.pink{background:var(--pink);color:#fff}.btn.mint{background:var(--mint);color:#16604c}
+.btn.lilac{background:var(--lilac);color:#fff}.btn.sky{background:var(--sky);color:#1b4d7a}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:20px 0}
+.card{background:var(--surface);border-radius:28px;padding:20px;box-shadow:0 6px 0 var(--shadow);display:flex;flex-direction:column;gap:6px}
+.card h2{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.card h2 i{font-style:normal;width:38px;height:38px;border-radius:14px;display:grid;place-items:center;font-size:1.2rem}
+.card .num{font-size:1.9rem;font-weight:700;margin:2px 0}
+.card .sub{color:var(--muted);font-size:.85rem;min-height:1.3em}
+.card .row{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.neg{color:var(--red)}.ok{color:#2aa381}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar b{display:block;height:100%;border-radius:99px;background:var(--lilac);width:0;transition:width .7s cubic-bezier(.3,1.4,.5,1)}
+
+/* history */
+.hist{background:var(--surface);border-radius:28px;padding:20px;box-shadow:0 6px 0 var(--shadow)}
+.hist h2{margin:0 0 12px;font-size:1.1rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.tab{border:0;background:var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;font-size:.88rem}
+.tab[aria-pressed="true"]{background:var(--lilac);color:#fff}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:2px dashed var(--line);animation:pop .35s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.ic{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;font-size:1.3rem;flex:none}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t span{color:var(--muted);font-size:.8rem}
+.item .a{font-weight:700;white-space:nowrap}
+.del{border:0;background:none;cursor:pointer;opacity:.45;font-size:1rem;padding:6px;border-radius:8px}.del:hover{opacity:1}
+.empty{text-align:center;color:var(--muted);padding:26px 0}
+.pmx{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 14px}.pmx span{background:rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;font-size:.88rem;font-weight:600}
+[hidden]{display:none!important}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--surface);box-shadow:0 -5px 0 var(--shadow);border-radius:26px 26px 0 0;justify-content:center;overflow:visible}.nav .tab{flex:1;max-width:180px;padding:11px 6px;font-size:.95rem}
+.pn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 14px}.pn b{text-align:center;flex:1}
+.g2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.g2 .card{padding:14px}.g2 .num{font-size:1.35rem}
+.tr{display:flex;gap:6px;align-items:flex-end}.tr .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:.72rem;color:var(--muted);gap:4px}
+.tr .pair{display:flex;gap:3px;align-items:flex-end;height:104px}.tr .pair i{width:14px;border-radius:6px 6px 2px 2px}
+.lg{font-size:.8rem;color:var(--muted);margin-top:8px}
+.cb{margin:10px 0}.cb>div:first-child{display:flex;justify-content:space-between;font-size:.9rem}
+.ai{white-space:pre-wrap;line-height:1.7;margin-top:12px;font-size:.95rem}
+
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(50,25,60,.45);display:none;align-items:flex-start;justify-content:center;z-index:20;padding:max(14px,env(safe-area-inset-top,0px)) 12px 0}
+.ov.on{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:480px;border-radius:28px;padding:22px 20px 24px;max-height:calc(100% - 20px);overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(-24px);opacity:0}}
+@media(min-width:560px){.ov{align-items:center;padding-top:0}}
+.sheet h3{margin:0 0 14px;font-size:1.2rem}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 5px}
+input[type=number],input[type=text],input[type=date]{width:100%;font-size:16px;touch-action:manipulation;border:3px solid var(--line);background:var(--bg);border-radius:18px;padding:12px 16px;outline:0}
+input:focus{border-color:var(--lilac)}
+#amt{font-size:1.7rem;font-weight:700;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:0;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--pink-s);border-color:var(--pink);font-weight:600}
+.err{color:var(--red);font-size:.85rem;min-height:1.2em;margin-top:8px}
+.acts{display:flex;gap:10px;margin-top:10px}.acts .btn{flex:1}
+.btn.ghost{background:var(--line);box-shadow:none}
+
+/* effects */
+.fx{position:fixed;pointer-events:none;z-index:40;font-size:1.6rem;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;opacity:0;transition:.3s;z-index:50;font-weight:600}
+.toast.on{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+input[type=date]{min-height:48px;flex:1;min-width:0}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}}
+#p1,#p2,#p3{animation:fadeIn .3s ease-out}
+#origSug,#note2Sug{margin-top:6px}#origSug .chip,#note2Sug .chip{font-size:.8rem;padding:5px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🌷 iiiponggg <span style="font-weight:400;font-size:.75em;color:var(--muted)">บันทึกรายรับ-รายจ่าย</span></h1>
+    <button class="theme" id="theme" aria-label="สลับโหมดมืด/สว่าง">🌙</button>
+  </div>
+  <div class="sync" id="sync" role="status"></div>
+  <div class="sub" id="todayLine" style="margin:-4px 4px 12px"></div>
+
+  <div class="tabs nav"><button class="tab" data-pg="p1" aria-pressed="true">📒 บันทึก</button><button class="tab" data-pg="p2" aria-pressed="false">📊 สรุป</button><button class="tab" data-pg="p3" aria-pressed="false">🚇 เดินทาง</button></div>
+<div id="p1">
+  <section class="hero">
+    <div>
+      <small>รายรับทั้งหมด · ยอดเงินคงเหลือ</small>
+      <div class="amt" id="bal">฿0.00</div>
+      <div class="pmx" id="pmBox"></div>
+      <button class="btn white" data-open="income">＋ บันทึกรายรับ</button>
+    </div>
+    <div class="pig" id="pig" title="จิ้มหมูดูสิ">🐷</div>
+  </section>
+
+  <div class="grid">
+    <article class="card">
+      <h2><i style="background:var(--pink-s)">🛍️</i>รายจ่ายทั่วไป</h2>
+      <div class="num neg" id="exp">฿0.00</div>
+      <div class="sub" id="topcat">ยังไม่มีรายจ่าย</div>
+      <div class="row"><button class="btn pink" data-open="expense">＋ บันทึกรายจ่าย</button><button class="btn ghost" id="resetExp">รีเซ็ตเป็น 0</button></div>
+    </article>
+
+    <article class="card">
+      <h2><i style="background:var(--sky-s)">🏠</i>ยืมเงินห้อง</h2>
+      <div class="num" id="roomDebt">฿0.00</div>
+      <div class="bar"><b id="roomBar"></b></div>
+      <div class="sub" id="roomSub">ไม่มีหนี้ค้าง</div>
+      <div class="row"><button class="btn sky" data-open="borrowRoom">ยืม</button><button class="btn mint" data-open="repayRoom">คืน</button></div>
+    </article>
+
+    <article class="card">
+      <h2><i style="background:var(--lilac-s)">🎓</i>ยืมเงินคณะ</h2>
+      <div class="num" id="facDebt">฿0.00</div>
+      <div class="bar"><b id="facBar"></b></div>
+      <div class="sub" id="facSub">ไม่มีหนี้ค้าง</div>
+      <div class="row"><button class="btn lilac" data-open="borrowFac">ยืม</button><button class="btn mint" data-open="repayFac">คืน</button></div>
+    </article>
+
+    <article class="card">
+      <h2><i style="background:var(--mint-s)">💳</i>จ่ายบัตรเครดิต</h2>
+      <div class="num" id="cardDebt">฿0.00</div>
+      <div class="sub" id="cardSub">ออก ฿0.00 · เข้า ฿0.00</div>
+      <div class="row"><button class="btn pink" data-open="cardOut">ออก</button><button class="btn mint" data-open="cardIn">เข้า</button></div>
+    </article>
+  </div>
+
+  <section class="hist">
+    <h2>📒 ประวัติล่าสุด</h2>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </section>
+</div>
+
+<div id="p2" hidden>
+  <div class="tabs" id="ptabs"></div>
+  <div class="pn"><button class="tab" id="pPrev" aria-label="ช่วงก่อน">‹</button><b id="pLabel"></b><button class="tab" id="pNext" aria-label="ช่วงถัดไป">›</button></div>
+  <div class="grid g2" id="sumGrid" style="margin-top:0"></div>
+  <section class="hist"><h2>📊 เทียบย้อนหลัง</h2><div class="tr" id="trend"></div><div class="lg">เขียว = รายรับ · ชมพู = รายจ่าย</div></section>
+  <section class="hist" style="margin-top:16px"><h2>🍩 รายจ่ายตามหมวด</h2><div id="catBars"></div></section>
+  <section class="hist" style="margin-top:16px"><h2>💰 รายรับตามที่มา</h2><div id="incBars"></div></section>
+  <section class="hist" style="margin-top:16px"><h2>🤖 AI วิเคราะห์การเงิน</h2><button class="btn lilac" id="aiBtn">✨ วิเคราะห์ตอนนี้</button><div class="ai" id="aiOut"></div><div class="lg">AI ได้รับเฉพาะตัวเลขสรุป ไม่ได้รับบันทึกช่วยจำ · เป็นแนวทางเท่านั้น</div></section>
+  <section class="hist" style="margin-top:16px"><h2>🏁 ตั้งค่าเริ่มต้น</h2><div class="sub" style="margin-bottom:10px">ตั้งเงินสด เงินโอน รายจ่าย และหนี้คงเหลือที่มีอยู่ตอนเริ่มใช้เว็บ</div><button class="btn pink" id="stOpen">🏁 ตั้งค่า / แก้ยอดยกมา</button></section>
+  <section class="hist" id="shSec" style="margin-top:16px"><h2>📗 เชื่อม Google Sheet</h2>
+    <div class="sub" style="margin-bottom:8px">ทุกครั้งที่บันทึกหรือลบรายการ ระบบจะอัปเดตลง Google Sheet ให้เอง (วิธีตั้งค่าอยู่ในไฟล์ Code.gs)</div>
+    <label for="shUrl">Web app URL</label><input type="text" id="shUrl" placeholder="https://script.google.com/macros/s/.../exec" autocapitalize="off" autocorrect="off">
+    <label for="shKey">รหัสลับ (ตรงกับ SECRET ใน Code.gs)</label><input type="text" id="shKey" placeholder="รหัสลับ" autocapitalize="off" autocorrect="off">
+    <div class="row" style="margin-top:12px"><button class="btn lilac" id="shSave">⚙️ เชื่อมต่อ</button><button class="btn ghost" id="shTest">🔌 ทดสอบ</button></div>
+    <div class="row"><button class="btn mint" id="shPush">⬆️ ส่งข้อมูลทั้งหมดตอนนี้</button><button class="btn ghost" id="shPull">⬇️ ดึงข้อมูลจากชีต</button></div>
+    <div class="sub" id="shMsg" style="margin-top:8px"></div></section>
+  <section class="hist" style="margin-top:16px"><h2>📤 ส่งออกเป็นข้อความ (สำรอง)</h2><div class="sub" style="margin-bottom:10px">กดสร้างข้อมูล คัดลอก แล้ววางใน Google Sheet ผ่านเมนู iiiponggg (วิธีใช้อยู่ในไฟล์ Code.gs)</div><button class="btn lilac" id="exBtn">สร้างข้อมูลส่งออก</button><textarea id="exOut" readonly rows="6" style="display:none;width:100%;margin-top:10px;border:3px solid var(--line);border-radius:16px;padding:10px;background:var(--bg);color:inherit;font-size:.8rem"></textarea><button class="btn ghost" id="exCopy" style="display:none;margin-top:8px">📋 คัดลอก</button></section>
+</div>
+<div id="p3" hidden>
+  <section class="card" style="margin-bottom:16px">
+    <h2><i style="background:var(--pink-s)">💸</i>จ่ายตรง (ไม่ผ่านบัตร)</h2>
+    <div class="sub">เลือกจ่ายด้วยเงินสดหรือเงินโอน แล้วหักจากช่องนั้น</div>
+    <div class="row"><button class="btn pink" data-open="tripBus">🚌 บันทึกการใช้รถโดยสาร</button><button class="btn sky" data-open="tripBoat">⛴️ บันทึกการใช้เรือ</button></div>
+  </section>
+  <div class="grid" style="margin-top:0">
+    <article class="card">
+      <h2><i style="background:var(--sky-s)">🚌</i>Bangkok Smile Card (Hop Card)</h2>
+      <div class="sub">ยอดเงินในบัตร</div>
+      <div class="num" id="hopBal">฿0.00</div>
+      <div class="row"><button class="btn sky" data-open="topupHop">＋ เติมเงินเข้า</button><button class="btn pink" data-open="tripHop">🚌 ใช้งานเดินทาง</button></div>
+      <div class="sub" id="hopTrips"></div>
+    </article>
+    <article class="card">
+      <h2><i style="background:var(--mint-s)">🎫</i>Monthly BMTA</h2>
+      <div class="num" id="bmEnd">ยังไม่มีข้อมูล</div>
+      <div class="sub" id="bmSub">กรอกวันที่แล้วกดบันทึกได้เลย</div>
+      <div class="num" id="bmSave" style="font-size:1.15rem;margin-top:6px"></div>
+      <div class="bar"><b id="bmSaveBar" style="background:var(--mint)"></b></div>
+      <label for="bmPaid">วันที่จ่ายเงิน</label>
+      <div class="row" style="margin:0;padding:0"><input type="date" id="bmPaid"><button class="btn mint" id="bmPaidBtn">บันทึก</button></div>
+      <label for="bmStart">วันที่เริ่มใช้งาน</label>
+      <div class="row" style="margin:0;padding:0"><input type="date" id="bmStart"><button class="btn mint" id="bmStartBtn">บันทึก</button></div>
+      <div class="row"><button class="btn mint" data-open="tripBmta">🎫 บันทึกการเดินทาง</button><button class="btn pink" id="bmLost">🆘 บัตรหาย</button></div>
+      <div class="sub" id="bmTrips"></div>
+      <div class="sub" id="bmMonths" style="margin-top:8px"></div>
+    </article>
+    <article class="card">
+      <h2><i style="background:var(--lilac-s)">🚇</i>Student MRTA</h2>
+      <div class="sub">ยอดเงินในบัตร</div>
+      <div class="num" id="mrBal">฿0.00</div>
+      <div class="row"><button class="btn lilac" data-open="topupMrt">＋ เติมเงินเข้า</button><button class="btn pink" data-open="tripMrt">🚇 ใช้งานเดินทาง</button></div>
+      <div class="sub" id="mrTrips"></div>
+    </article>
+    <article class="card">
+      <h2><i style="background:var(--mint-s)">🚲</i>Anywheel Wallet</h2>
+      <div class="sub">ยอดเงินใน Wallet · คิด 30 นาที / ฿10</div>
+      <div class="num" id="anyBal">฿0.00</div>
+      <div class="row"><button class="btn mint" data-open="topupAny">＋ เติมเงินเข้า</button><button class="btn pink" data-open="tripAny">🚲 บันทึกการปั่น</button></div>
+      <div class="sub" id="anyTrips"></div>
+    </article>
+  </div>
+  <section class="hist" style="margin-top:16px">
+    <h2>🔍 ตรวจสอบประวัติการเดินทาง</h2>
+    <div class="tabs" id="tTabs"></div>
+    <div class="pn" style="margin:4px 0 8px"><button class="tab" id="tPrev" aria-label="เดือนก่อน">‹</button><b id="tMonth"></b><button class="tab" id="tNext" aria-label="เดือนถัดไป">›</button></div>
+    <div class="sub" id="tSum" style="margin-bottom:6px"></div>
+    <div id="tList"></div>
+  </section>
+</div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <h3 id="mTitle"></h3>
+    <label for="amt" id="amtLbl">จำนวนเงิน (บาท)</label>
+    <input type="number" id="amt" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+    <div id="payBox"><label>ช่องทาง</label><div class="chips" id="pays"></div></div>
+    <div id="catBox">
+      <label id="catLbl">หมวดหมู่</label>
+      <div class="chips" id="cats"></div>
+    </div>
+    <div id="noteBox">
+      <label for="note" id="noteLbl">บันทึกช่วยจำ</label>
+      <input type="text" id="note" maxlength="60" placeholder="เช่น ข้าวมันไก่ + ชาเย็น">
+    </div>
+    <div id="origBox" style="display:none"><label for="orig" id="origLbl">ต้นทาง</label><input type="text" id="orig" maxlength="40" placeholder="เช่น บางนา"><div class="chips" id="origSug"></div></div>
+    <div id="note2Box" style="display:none"><label for="note2" id="note2Lbl">สถานีที่ลง</label><input type="text" id="note2" maxlength="40" placeholder="เช่น สีลม"><div class="chips" id="note2Sug"></div></div>
+    <div id="bikeBox" style="display:none;gap:10px"><div style="flex:1"><label for="mins">นาทีที่ปั่น</label><input type="number" id="mins" inputmode="numeric" min="0" placeholder="เช่น 15"></div><div style="flex:1"><label for="dist">ระยะทาง (กม.)</label><input type="number" id="dist" inputmode="decimal" min="0" placeholder="เช่น 2.5"></div></div>
+    <div id="busBox" style="display:none"><label for="busno">เลขข้างรถ (ไม่บังคับ)</label><input type="text" id="busno" maxlength="20" placeholder="เช่น 8-12345"></div>
+    <div class="err" id="err"></div>
+    <div class="acts"><button class="btn ghost" id="cancel">ยกเลิก</button><button class="btn pink" id="save">บันทึก</button></div>
+  </div>
+</div>
+<div class="ov" id="st" role="dialog" aria-modal="true" aria-labelledby="stT">
+  <div class="sheet">
+    <h3 id="stT">🏁 ตั้งค่าเริ่มต้น (ยอดยกมา)</h3>
+    <div class="sub">กรอกยอดที่มีอยู่ตอนนี้ ช่องไหนไม่มีเว้นว่างไว้ได้</div>
+    <label for="stCash">💵 เงินสดคงเหลือ (บาท)</label><input type="number" id="stCash" inputmode="decimal" min="0">
+    <label for="stBank">📱 เงินโอนคงเหลือ (บาท)</label><input type="number" id="stBank" inputmode="decimal" min="0">
+    <label for="stExp">🛍️ รายจ่ายที่ผ่านมา (แสดงในการ์ดรายจ่าย ไม่หักยอดเพิ่ม)</label><input type="number" id="stExp" inputmode="decimal" min="0">
+    <label for="stRoom">🏠 หนี้ยืมเงินห้องคงเหลือ</label><input type="number" id="stRoom" inputmode="decimal" min="0">
+    <label for="stFac">🎓 หนี้ยืมเงินคณะคงเหลือ</label><input type="number" id="stFac" inputmode="decimal" min="0">
+    <label for="stCard">💳 ยอดบัตรเครดิตค้างจ่าย</label><input type="number" id="stCard" inputmode="decimal" min="0">
+    <div class="err" id="stErr"></div>
+    <div class="acts"><button class="btn ghost" id="stSkip">ข้ามไปก่อน</button><button class="btn pink" id="stSave">บันทึก</button></div>
+  </div>
+</div>
+<div class="ov" id="sv" role="dialog" aria-modal="true" aria-labelledby="svT">
+  <div class="sheet">
+    <h3 id="svT">🎫 ประหยัดไปเท่าไหร่?</h3>
+    <div class="sub" id="svInfo"></div>
+    <label>ราคาที่ต้องจ่ายถ้าไม่มีบัตร (บาท)</label>
+    <div class="chips" id="svChips"></div>
+    <input type="number" id="svAmt" inputmode="decimal" min="0" placeholder="กรอกราคาเอง" style="margin-top:8px">
+    <div class="err" id="svErr"></div>
+    <div class="acts"><button class="btn ghost" id="svSkip">ข้าม</button><button class="btn mint" id="svSave">บันทึก</button></div>
+  </div>
+</div>
+<div class="ov" id="bk" role="dialog" aria-modal="true" aria-labelledby="bkT">
+  <div class="sheet">
+    <h3 id="bkT">🚲 หักรายรับจากช่องไหน?</h3>
+    <div class="sub" id="bkInfo"></div>
+    <div class="chips" id="bkOpts" style="margin-top:12px"><button type="button" class="chip" style="padding:11px 16px" data-bk="cash">💵 เงินสด</button><button type="button" class="chip" style="padding:11px 16px" data-bk="bank">📱 เงินโอน</button><button type="button" class="chip" style="padding:11px 16px" data-bk="other">❔ อื่นๆ</button><button type="button" class="chip" style="padding:11px 16px" data-bk="none">🚫 ไม่ต้องหัก</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const KEY="piggy-wallet-v1";
+const CATS=[["food","🍜","อาหาร"],["shop","🛍️","ช้อปปิ้ง"],["give","💝","ให้เงิน"],["donate","🙏","บริจาค"],["room","🏠","จ่ายเงินห้อง"],["fac","🎓","จ่ายเงินคณะฯ"],["buy","📦","ฝากซื้อของ"],["bus","🚌","ค่าเดินทาง"],["study","📚","อุปกรณ์การเรียน"],["concert","🎤","คอนเสิร์ต"],["loan","🤝","ยืมเงิน"],["other","✨","อื่นๆ"]];
+const FARES=[["10","🪙","10 บาท"],["15","🪙","15 บาท"],["20","🪙","20 บาท"],["25","🪙","25 บาท"],["27","🪙","27 บาท"],["35","🪙","35 บาท"],["37","🪙","37 บาท"],["max","⭐","Daily Max Fare"]];
+const COMP_BUS=[["BMTA","🚌","BMTA"],["TSB","🚌","TSB"],["other","🚌","เอกชนรายอื่น"]];
+const COMP_BOAT=[["chao","⛴️","เรือด่วนเจ้าพระยา"],["TSB","⛴️","TSB"],["other","⛴️","เอกชนรายอื่น"]];
+const COMP_BIKE=[["anywheel","🚲","Anywheel"],["helloride","🚲","HelloRide"],["other","🚲","อื่นๆ"]];
+const deducted=x=>x.type!=="tripBike"||["cash","bank","other"].includes(x.pay);
+const COUPONS=[["pass","🎟️","Anywheel Pass"],["coupon","🏷️","Coupon"]];
+const usedTxt=x=>x.type==="tripAny"&&x.cat?" (ใช้ "+(x.cat==="pass"?"Anywheel Pass":"Coupon")+")":"";
+const freeTxt=x=>"ฟรี"+(x.cat==="pass"?"จาก Anywheel Pass":x.cat==="coupon"?"จาก Coupon":"");
+const catList=()=>cur==="income"?ICATS:cur==="tripHop"?FARES:cur==="tripBus"?COMP_BUS:cur==="tripBoat"?COMP_BOAT:cur==="tripBike"?COMP_BIKE:cur==="tripAny"?COUPONS:CATS;
+const ICATS=[["sell","🛒","ขายของ"],["job","💼","รับจ้างพิเศษ"],["week","📅","เงินรายสัปดาห์"],["change","🧾","เหลือจากการซื้อของคนอื่น"],["elder","🧓","ผู้ใหญ่ให้"],["other_in","✨","อื่นๆ"]];
+const TYPES={
+  income:{icon:"💰",label:"รับเงิน",sign:1,bg:"var(--mint-s)",title:"บันทึกรายรับ",btn:"mint"},
+  open:{icon:"🏁",label:"ยอดยกมา",sign:1,bg:"var(--mint-s)",title:"ยอดยกมา",btn:"mint"},
+  openExp:{icon:"🏁",label:"ยอดยกมา · รายจ่าย",sign:0,bg:"var(--pink-s)",title:"ยอดยกมา",btn:"pink"},
+  openRoom:{icon:"🏁",label:"ยอดยกมา · หนี้ห้อง",sign:0,bg:"var(--sky-s)",title:"ยอดยกมา",btn:"sky"},
+  openFac:{icon:"🏁",label:"ยอดยกมา · หนี้คณะ",sign:0,bg:"var(--lilac-s)",title:"ยอดยกมา",btn:"lilac"},
+  openCard:{icon:"🏁",label:"ยอดยกมา · บัตรเครดิต",sign:0,bg:"var(--pink-s)",title:"ยอดยกมา",btn:"pink"},
+  expense:{icon:"🛍️",label:"รายจ่าย",sign:-1,bg:"var(--pink-s)",title:"บันทึกรายจ่ายทั่วไป",btn:"pink"},
+  borrowRoom:{icon:"🏠",label:"ยืมเงินห้อง",sign:0,bg:"var(--sky-s)",title:"ยืมเงินห้อง",btn:"sky"},
+  repayRoom:{icon:"🏠",label:"คืนเงินห้อง",sign:-1,bg:"var(--mint-s)",title:"คืนเงินห้อง",btn:"mint"},
+  borrowFac:{icon:"🎓",label:"ยืมเงินคณะ",sign:0,bg:"var(--lilac-s)",title:"ยืมเงินคณะ",btn:"lilac"},
+  repayFac:{icon:"🎓",label:"คืนเงินคณะ",sign:-1,bg:"var(--mint-s)",title:"คืนเงินคณะ",btn:"mint"},
+  cardOut:{icon:"💳",label:"จ่ายบัตรเครดิต · ออก",sign:0,bg:"var(--pink-s)",title:"จ่ายบัตรเครดิต · ออก",btn:"pink"},
+  cardIn:{icon:"💳",label:"จ่ายบัตรเครดิต · เข้า",sign:-1,bg:"var(--mint-s)",title:"จ่ายบัตรเครดิต · เข้า",btn:"mint"},
+  topupHop:{icon:"🚌",label:"เติมเงิน Hop Card",sign:-1,bg:"var(--sky-s)",title:"เติมเงิน Hop Card",btn:"sky"},
+  topupMrt:{icon:"🚇",label:"เติมเงิน Student MRTA",sign:-1,bg:"var(--lilac-s)",title:"เติมเงิน Student MRTA",btn:"lilac"},
+  tripHop:{icon:"🚌",label:"เดินทาง Hop Card",sign:0,bg:"var(--sky-s)",title:"ใช้งานเดินทาง · Hop Card",btn:"pink"},
+  tripMrt:{icon:"🚇",label:"เดินทาง Student MRTA",sign:0,bg:"var(--lilac-s)",title:"ใช้งานเดินทาง · Student MRTA",btn:"pink"},
+  tripBus:{icon:"🚌",label:"ใช้รถโดยสาร",sign:-1,bg:"var(--pink-s)",title:"บันทึกการใช้รถโดยสาร",btn:"pink"},
+  tripBoat:{icon:"⛴️",label:"ใช้เรือ",sign:-1,bg:"var(--sky-s)",title:"บันทึกการใช้เรือ",btn:"sky"},
+  topupAny:{icon:"🚲",label:"เติมเงิน Anywheel Wallet",sign:-1,bg:"var(--mint-s)",title:"เติมเงิน Anywheel Wallet",btn:"mint"},
+  tripAny:{icon:"🚲",label:"ปั่น Anywheel",sign:0,bg:"var(--mint-s)",title:"บันทึกการปั่น · Anywheel Wallet",btn:"mint"},
+  tripBike:{icon:"🚲",label:"ปั่นจักรยาน",sign:-1,bg:"var(--mint-s)",title:"บันทึกการปั่นจักรยาน",btn:"mint"},
+  tripBmta:{icon:"🎫",label:"เดินทาง BMTA รายเดือน",sign:0,bg:"var(--mint-s)",title:"บันทึกการเดินทาง · BMTA รายเดือน",btn:"mint"}
+};
+const $=id=>document.getElementById(id);
+let tx=[],filter="all",cur=null,cat="food",pay="",shown={};
+try{tx=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){tx=[]}
+const SK=KEY+"-sheet";
+let sheetCfg={};try{sheetCfg=JSON.parse(localStorage.getItem(SK)||"{}")||{}}catch(e){}
+let sheetDirty=false,sheetBusy=false,sheetTimer=null;
+const cache=()=>{try{localStorage.setItem(KEY,JSON.stringify(tx))}catch(e){}};
+const persist=()=>{cache();sheetDirty=true;clearTimeout(sheetTimer);sheetTimer=setTimeout(pushSheet,1200)};
+function setSync(m,d){$("sync").textContent={off:"📴 เก็บในเครื่องนี้ · ยังไม่ได้เชื่อม Google Sheet (หน้า 📊 สรุป → เชื่อม Google Sheet)",ok:"📗 บันทึกลง Google Sheet แล้ว",load:"⏳ กำลังบันทึกลง Google Sheet…",err:"⚠️ บันทึกลง Sheet ไม่สำเร็จ"}[m]+(d?" · "+d:"")}
+async function callSheet(payload){
+  const r=await fetch(sheetCfg.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({secret:sheetCfg.secret||""},payload))});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||"เกิดข้อผิดพลาด");
+  return j;
+}
+async function pushSheet(){
+  if(!sheetCfg.url){setSync("off");return}
+  if(sheetBusy){sheetDirty=true;return}
+  if(!navigator.onLine){setSync("err","ออฟไลน์ จะส่งให้เมื่อมีเน็ต");return}
+  sheetBusy=true;sheetDirty=false;setSync("load");
+  let ok=false;
+  try{await callSheet({action:"push",tx});setSync("ok");ok=true}
+  catch(e){sheetDirty=true;setSync("err",e.message)}
+  sheetBusy=false;
+  if(ok&&sheetDirty)pushSheet();
+}
+addEventListener("online",()=>{if(sheetDirty)pushSheet()});
+const fmt=n=>"฿"+Math.abs(n).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum=t=>tx.filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0);
+
+function stats(){
+  const inc=sum("income"),exp=sum("expense");
+  const bR=sum("borrowRoom"),rR=sum("repayRoom"),bF=sum("borrowFac"),rF=sum("repayFac");
+  const oB=sum("open"),oR=sum("openRoom"),oF=sum("openFac"),oC=sum("openCard");
+  const cO=sum("cardOut"),cI=sum("cardIn"),tU=sum("topupHop")+sum("topupMrt")+sum("topupAny"),tD=sum("tripBus")+sum("tripBoat")+tx.filter(x=>x.type==="tripBike"&&deducted(x)).reduce((q,x)=>q+x.amount,0);
+  const SG={open:1,income:1,borrowRoom:1,borrowFac:1,expense:-1,repayRoom:-1,repayFac:-1,cardIn:-1,topupHop:-1,topupMrt:-1,topupAny:-1,tripBus:-1,tripBoat:-1,tripBike:-1},pm={cash:0,bank:0,other:0};
+  tx.forEach(x=>{const g=SG[x.type];if(g&&deducted(x))pm[x.pay==="cash"?"cash":x.pay==="other"?"other":"bank"]+=g*x.amount});
+  const rs=tx.reduce((m,x)=>x.type==="reset"&&x.ts>m?x.ts:m,0);
+  const exD=tx.filter(x=>x.ts>rs&&(x.type==="expense"||x.type==="repayRoom"||x.type==="repayFac"||x.type==="tripBus"||x.type==="tripBoat"||x.type==="openExp"||(x.type==="tripBike"&&deducted(x)))).reduce((a,x)=>a+x.amount,0);
+  return{inc,exp,bal:inc-exp+bR+bF-rR-rF-cI-tU-tD+oB,room:bR+oR-rR,fac:bF+oF-rF,card:cO+oC-cI,bR:bR+oR,bF:bF+oF,cO:cO+oC,cI,rs,exD,pm,hop:sum("topupHop")-sum("tripHop"),mrt:sum("topupMrt")-sum("tripMrt"),any:sum("topupAny")-sum("tripAny")};
+}
+function count(el,to,key,neg){
+  const from=shown[key]||0;shown[key]=to;
+  const t0=performance.now(),d=600;
+  const step=t=>{const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3),v=from+(to-from)*e;
+    el.textContent=(neg&&v>0.004?"-":(v<-0.004?"-":""))+fmt(v);if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function render(){
+  const s=stats();
+  count($("bal"),s.bal,"bal");
+  const sf=n=>(n<-0.004?"-":"")+fmt(n);
+  $("pmBox").innerHTML=`<span>💵 เงินสด ${sf(s.pm.cash)}</span><span>📱 เงินโอน ${sf(s.pm.bank)}</span>`+(Math.abs(s.pm.other)>0.004?`<span>❔ อื่นๆ ${sf(s.pm.other)}</span>`:"");
+  count($("exp"),s.exD,"exp");
+  count($("roomDebt"),-s.room,"room");count($("facDebt"),-s.fac,"fac");
+  $("roomDebt").className="num "+(s.room>0.004?"neg":"ok");
+  $("facDebt").className="num "+(s.fac>0.004?"neg":"ok");
+  $("roomBar").style.width=s.bR?Math.min(100,(s.bR-s.room)/s.bR*100)+"%":"0";
+  $("facBar").style.width=s.bF?Math.min(100,(s.bF-s.fac)/s.bF*100)+"%":"0";
+  count($("cardDebt"),-s.card,"card");
+  $("cardDebt").className="num "+(s.card>0.004?"neg":"ok");
+  $("cardSub").textContent=`ออกรวม ${fmt(s.cO)} · เข้ารวม ${fmt(s.cI)}`;
+  $("roomSub").textContent=s.room>0.004?`ยังต้องคืนอีก ${fmt(s.room)}`:(s.bR?"คืนครบแล้ว เก่งมาก 🎉":"ไม่มีหนี้ค้าง");
+  $("facSub").textContent=s.fac>0.004?`ยังต้องคืนอีก ${fmt(s.fac)}`:(s.bF?"คืนครบแล้ว เก่งมาก 🎉":"ไม่มีหนี้ค้าง");
+  const byCat={};tx.filter(x=>x.ts>s.rs&&(x.type==="expense"||x.type==="repayRoom"||x.type==="repayFac"||x.type==="tripBus"||x.type==="tripBoat"||(x.type==="tripBike"&&deducted(x)))).forEach(x=>{const k=x.type==="expense"?x.cat:x.type.startsWith("trip")?"bus":"loan";byCat[k]=(byCat[k]||0)+x.amount});
+  const top=Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
+  if(top){const c=CATS.find(c=>c[0]===top[0]);$("topcat").textContent=`ใช้ไปกับ ${c[1]} ${c[2]} มากสุด ${fmt(top[1])}`}else $("topcat").textContent="ยังไม่มีรายจ่าย";
+  renderList();renderSum();renderCards();renderToday();
+}
+const FILTERS=[["all","ทั้งหมด"],["income","รายรับ"],["expense","รายจ่าย"],["Room","ห้อง"],["Fac","คณะ"],["card","บัตร"],["trip","เดินทาง"]];
+function renderList(){
+  $("tabs").innerHTML=FILTERS.map(f=>`<button class="tab" data-f="${f[0]}" aria-pressed="${filter===f[0]}">${f[1]}</button>`).join("");
+  const rows=tx.filter(x=>!["reset","cfg","bmta"].includes(x.type)&&(filter==="all"||x.type===filter||x.type.endsWith(filter)||x.type.startsWith(filter))).slice().reverse().slice(0,40);
+  if(!rows.length){$("list").innerHTML='<div class="empty">ยังไม่มีรายการ ลองกดบันทึกรายการแรกดูนะ 🐷</div>';return}
+  $("list").innerHTML=rows.map(x=>{
+    const T=TYPES[x.type],c=(x.type==="income"?ICATS:CATS).find(c=>c[0]===x.cat);
+    const title=x.type==="expense"?`${c?c[2]:"อื่นๆ"}${x.note?" · "+esc(x.note):""}`:T.label+(x.type==="income"&&c?" · "+c[2]:"")+(x.note?" · "+esc(x.note):"");
+    const cls=(x.type==="income"||x.type==="open"||x.type.startsWith("borrow"))?"ok":(["cardOut","tripHop","tripMrt","tripBmta","tripBike","tripAny","openExp","openRoom","openFac","openCard"].includes(x.type)?"":"neg");
+    const sign=(x.type==="income"||x.type==="open"||x.type.startsWith("borrow"))?"+":(["cardOut","tripHop","tripMrt","tripBmta","tripBike","tripAny","openExp","openRoom","openFac","openCard"].includes(x.type)?"":"-");
+    return`<div class="item"><div class="ic" style="background:${T.bg}">${(x.type==="expense"||x.type==="income")&&c?c[1]:T.icon}</div>
+    <div class="t"><b>${title}</b><span>${new Date(x.ts).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${x.pay==="cash"?" · 💵":x.pay==="bank"?" · 📱":x.pay==="other"?" · ❔":x.pay==="none"&&x.amount&&x.type!=="tripAny"?" · ไม่หักเงิน":""}</span></div>
+    <div class="a ${cls}">${sign}${fmt(x.amount)}</div><button class="del" data-del="${x.id}" aria-label="ลบรายการ">🗑️</button></div>`}).join("");
+}
+function esc(s){return s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+function burst(list){
+  const r=$("save").getBoundingClientRect(),x0=innerWidth/2,y0=Math.min(innerHeight*.6,r.top);
+  for(let i=0;i<14;i++){const e=document.createElement("span");e.className="fx";e.textContent=list[i%list.length];
+    e.style.left=x0+"px";e.style.top=y0+"px";
+    e.style.setProperty("--x",(Math.random()*320-160)+"px");e.style.setProperty("--y",(-Math.random()*220-40)+"px");e.style.setProperty("--r",(Math.random()*360-180)+"deg");
+    document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}
+}
+function hopPig(){const p=$("pig");p.classList.remove("hop");void p.offsetWidth;p.classList.add("hop");setTimeout(()=>p.classList.remove("hop"),650)}
+
+function openM(type){
+  cur=type;const T=TYPES[type];
+  $("mTitle").textContent=T.icon+" "+T.title;
+  $("amt").value="";$("note").value="";$("note2").value="";$("orig").value="";$("busno").value="";$("mins").value="";$("dist").value="";$("err").textContent="";cat=["income","tripHop","tripBus","tripBoat","tripAny"].includes(type)?"":"food";pay="";
+  const NP=["cardOut","topupHop","topupMrt","tripHop","tripMrt","tripBmta","topupAny","tripAny"].includes(type),th=type==="tripHop",tm=type==="tripMrt",tk=type==="tripAny",tb=type==="tripBus"||type==="tripBoat",bm=type==="tripBmta";
+  $("catBox").style.display=(type==="expense"||type==="income"||th||tb||tk)?"block":"none";
+  $("payBox").style.display=NP?"none":"block";drawPays();
+  $("catLbl").textContent=type==="income"?"ที่มาของรายได้":th?"ค่าโดยสาร":tb?"บริษัทที่ใช้":tk?"ใช้คูปอง (ไม่บังคับ)":"หมวดหมู่";
+  $("amtLbl").style.display=$("amt").style.display=(th||bm)?"none":"";$("amtLbl").textContent=tk?"ราคา (บาท) · คิด 30 นาที = ฿10 · ใส่ 0 ได้ถ้าฟรี":"จำนวนเงิน (บาท)";amtTouched=false;
+  $("noteBox").style.display=(type==="topupHop"||type==="topupMrt"||type==="topupAny"||tk)?"none":"block";
+  $("noteLbl").textContent=(th||type==="tripBus")?"สายรถที่ใช้":bm?"สายรถที่ใช้ (ไม่บังคับ)":type==="tripBoat"?"สายเรือที่ใช้":tm?"สถานีที่ขึ้น":"บันทึกช่วยจำ";
+  $("note").placeholder=(th||type==="tripBus"||bm)?"เช่น 8, 2-38":type==="tripBoat"?"เช่น ธงส้ม":tm?"เช่น หัวลำโพง":"เช่น ข้าวมันไก่ + ชาเย็น";
+  $("note2Box").style.display=(tm||tb||bm||tk||th)?"block":"none";
+  $("origBox").style.display=(tb||bm||tk||th)?"block":"none";$("busBox").style.display=bm?"block":"none";$("bikeBox").style.display=tk?"flex":"none";
+  $("note2Lbl").textContent=tm?"สถานีที่ลง":(bm||th)?"ปลายทาง (ไม่บังคับ)":"ปลายทาง";$("origLbl").textContent=(bm||th)?"ต้นทาง (ไม่บังคับ)":"ต้นทาง";refreshSug();
+  $("save").className="btn "+T.btn;
+  if(type==="expense"||type==="income"||th||tb||tk)drawCats();
+  $("ov").classList.add("on");$("amt").focus();
+}
+function drawPays(){$("pays").innerHTML=[["cash","💵 เงินสด"],["bank","📱 เงินโอน"]].map(p=>`<button type="button" class="chip" data-pay="${p[0]}" aria-pressed="${pay===p[0]}">${p[1]}</button>`).join("")}
+function drawCats(){$("cats").innerHTML=catList().map(c=>`<button type="button" class="chip" data-cat="${c[0]}" aria-pressed="${cat===c[0]}">${c[1]} ${c[2]}</button>`).join("")}
+const closeM=()=>$("ov").classList.remove("on");
+
+function save(){
+  const TR=cur==="tripHop",TM=cur==="tripMrt",TB=cur==="tripBus"||cur==="tripBoat",BM=cur==="tripBmta",TK=cur==="tripAny";
+  const a=BM?0:TR?(cat==="max"?0:(+cat||0)):Math.round(parseFloat($("amt").value)*100)/100;
+  if(BM?false:TR?!cat:TK?!(a>=0):!(a>0)){$("err").textContent=TR?"เลือกค่าโดยสารก่อนนะ":TK?"ใส่ราคาก่อนนะ (ถ้าฟรีให้ใส่ 0)":"ใส่จำนวนเงินที่มากกว่า 0 ก่อนนะ";return}
+  if(cur==="income"&&!cat){$("err").textContent="เลือกที่มาของรายได้ก่อนนะ";return}
+  if(TB&&!cat){$("err").textContent="เลือกบริษัทที่ใช้ก่อนนะ";return}
+  const n1=$("note").value.trim(),n2=$("note2").value.trim(),o1=$("orig").value.trim(),bn=$("busno").value.trim(),mn=$("mins").value.trim(),ds=$("dist").value.trim();
+  if(TR&&!n1){$("err").textContent="ใส่สายรถที่ใช้ก่อนนะ";return}
+  if(TM&&(!n1||!n2)){$("err").textContent="ใส่สถานีที่ขึ้นและลงก่อนนะ";return}
+  if(TB&&!n1){$("err").textContent=cur==="tripBus"?"ใส่สายรถที่ใช้ก่อนนะ":"ใส่สายเรือที่ใช้ก่อนนะ";return}
+  if(TB&&(!o1||!n2)){$("err").textContent="ใส่ต้นทางและปลายทางก่อนนะ";return}
+  if(TK&&(!o1||!n2)){$("err").textContent="ใส่ต้นทางและปลายทางก่อนนะ";return}
+  if(TK&&(!(+mn>0)||!(+ds>0))){$("err").textContent="ใส่นาทีที่ปั่นและระยะทางก่อนนะ";return}
+  if(!["cardOut","topupHop","topupMrt","tripHop","tripMrt","tripBmta","topupAny","tripAny"].includes(cur)&&!pay){$("err").textContent="เลือกช่องทางก่อนนะ (เงินสด หรือ เงินโอน)";return}
+  const s=stats();
+  if(cur==="repayRoom"&&a>s.room+0.004){$("err").textContent=`คืนได้ไม่เกินหนี้ที่เหลือ ${fmt(s.room)}`;return}
+  if(cur==="repayFac"&&a>s.fac+0.004){$("err").textContent=`คืนได้ไม่เกินหนี้ที่เหลือ ${fmt(s.fac)}`;return}
+  if((TR&&a>s.hop+0.004)||(TM&&a>s.mrt+0.004)||(TK&&a>s.any+0.004)){$("err").textContent=`ยอดเงินไม่พอ (เหลือ ${fmt(TR?s.hop:TM?s.mrt:s.any)})`;return}
+  let note=n1;
+  if(TR)note=(cat==="max"?"Daily Max Fare · ":"")+"สาย "+n1+((o1||n2)?" · "+(o1||"-")+" → "+(n2||"-"):"");
+  else if(TM)note=n1+" → "+n2;
+  else if(TB){const cl=(cur==="tripBus"?COMP_BUS:COMP_BOAT).find(c=>c[0]===cat);note=(cur==="tripBus"?"สาย "+n1:n1)+" · "+(cl?cl[2]:"")+" · "+o1+" → "+n2}
+  else if(TK){const cl=COUPONS.find(c=>c[0]===cat);note=o1+" → "+n2+" · "+mn+" นาที · "+ds+" กม."+(cl?" · "+cl[2]:"")}
+  else if(BM)note=[n1?"สาย "+n1:"",(o1||n2)?(o1||"-")+" → "+(n2||"-"):"",bn?"รถ "+bn:""].filter(Boolean).join(" · ")||"บันทึกการเดินทาง";
+  const pay2=TK?"none":/^topup/.test(cur)?"bank":(["cardOut","tripHop","tripMrt","tripBmta"].includes(cur)?"":pay);
+  const ent={id:Date.now()+""+Math.floor(Math.random()*999),type:cur,amount:a,note,cat:(cur==="expense"||cur==="income"||TR||TB||TK)?cat:null,pay:pay2,busno:BM?bn:"",mins:TK?+mn:0,dist:TK?+ds:0,ts:Date.now()};tx.push(ent);
+  persist();
+  const fx={income:["💰","🪙","✨"],expense:["💸","🛍️","🍜"],borrowRoom:["🏠","🪙"],repayRoom:["🎉","✅","🪙"],borrowFac:["🎓","🪙"],repayFac:["🎉","✅","🪙"],cardOut:["💳","🪙"],cardIn:["🎉","💳","✅"]}[cur]||["🚇","🪙"];
+  burst(fx);hopPig();closeM();render();if(BM){askSaved(ent);return}
+  const after=stats().bal;
+  toast(after<0?"บันทึกแล้ว แต่ยอดคงเหลือติดลบนะ 😢":"บันทึกแล้ว 🐷");
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-open],[data-f],[data-del],[data-cat],[data-pay]");
+  if(t){
+    if(t.dataset.open)openM(t.dataset.open);
+    else if(t.dataset.f){filter=t.dataset.f;renderList()}
+    else if(t.dataset.del){tx=tx.filter(x=>x.id!==t.dataset.del);persist();render();toast("ลบรายการแล้ว")}
+    else if(t.dataset.cat){cat=(cur==="tripAny"&&cat===t.dataset.cat)?"":t.dataset.cat;drawCats()}
+    else if(t.dataset.pay){pay=t.dataset.pay;drawPays()}
+  }
+  if(e.target===$("ov"))closeM();
+});
+$("save").onclick=save;
+/* summary page */
+const nm={day:["วัน",7],week:["สัปดาห์",6],month:["เดือน",6]};
+let per="day",off=0;
+const R=n=>Math.round(n*100)/100;
+function rng(p,o){
+  const d=new Date();d.setHours(0,0,0,0);
+  if(p==="day"){d.setDate(d.getDate()+o);const e=new Date(d);e.setDate(e.getDate()+1);return[d,e]}
+  if(p==="week"){d.setDate(d.getDate()-(d.getDay()+6)%7+o*7);const e=new Date(d);e.setDate(e.getDate()+7);return[d,e]}
+  d.setDate(1);d.setMonth(d.getMonth()+o);const e=new Date(d);e.setMonth(e.getMonth()+1);return[d,e];
+}
+function agg(s,e){
+  const r={inc:0,exp:0,rep:0,bor:0,co:0,ci:0,cat:{},src:{},tu:0};
+  tx.forEach(x=>{
+    if(x.ts<s||x.ts>=e)return;const a=x.amount;
+    if(x.type==="income"){r.inc+=a;const k=x.cat||"other_in";r.src[k]=(r.src[k]||0)+a}
+    else if(x.type==="expense"){r.exp+=a;r.cat[x.cat]=(r.cat[x.cat]||0)+a}
+    else if(x.type.startsWith("repay")){r.rep+=a;r.cat.loan=(r.cat.loan||0)+a}
+    else if(x.type.startsWith("borrow"))r.bor+=a;
+    else if(x.type==="cardOut")r.co+=a;
+    else if(x.type==="cardIn")r.ci+=a;
+    else if(x.type==="tripBus"||x.type==="tripBoat"||(x.type==="tripBike"&&deducted(x))){r.exp+=a;r.cat.bus=(r.cat.bus||0)+a}
+    else if(x.type.startsWith("topup"))r.tu+=a;
+  });
+  r.out=R(r.exp+r.rep);r.net=R(r.inc+r.bor-r.out-r.ci-r.tu);return r;
+}
+function lab(p,o){
+  const[s,e]=rng(p,o),f=(d,x)=>d.toLocaleDateString("th-TH",x);
+  if(p==="day")return f(s,{weekday:"long",day:"numeric",month:"short",year:"numeric"});
+  if(p==="week")return f(s,{day:"numeric",month:"short"})+" – "+f(new Date(e-864e5),{day:"numeric",month:"short",year:"numeric"});
+  return f(s,{month:"long",year:"numeric"});
+}
+function renderSum(){
+  if($("p2").hidden)return;
+  $("ptabs").innerHTML=Object.keys(nm).map(k=>`<button class="tab" data-per="${k}" aria-pressed="${per===k}">${nm[k][0]}</button>`).join("");
+  $("pLabel").textContent=lab(per,off);$("pNext").style.opacity=off>=0?.35:1;
+  const[s,e]=rng(per,off),r=agg(+s,+e);
+  const c=(i,t,v,cl,sub)=>`<article class="card"><h2>${i} ${t}</h2><div class="num ${cl||""}">${v}</div><div class="sub">${sub||"&nbsp;"}</div></article>`;
+  $("sumGrid").innerHTML=c("💰","รายรับ",fmt(r.inc),"ok")+c("🛍️","รายจ่าย",fmt(r.out),"neg",`ทั่วไป ${fmt(r.exp)} · คืนยืม ${fmt(r.rep)}`)
+    +c("📈","ยอดคงเหลือเปลี่ยน",(r.net<0?"-":"+")+fmt(r.net),r.net<0?"neg":"ok")
+    +c("🤝","ยืมเพิ่ม",fmt(r.bor))+c("💳","บัตร ออก",fmt(r.co))+c("💳","บัตร เข้า",fmt(r.ci))+c("🚇","เติมบัตรเดินทาง",fmt(r.tu));
+  const rows=[];
+  for(let i=nm[per][1]-1;i>=0;i--){
+    const o=off-i,[a,b]=rng(per,o),x=agg(+a,+b);
+    rows.push([a.toLocaleDateString("th-TH",per==="month"?{month:"short"}:{day:"numeric",month:"numeric"}),x.inc,x.out]);
+  }
+  const mx=Math.max(1,...rows.map(x=>Math.max(x[1],x[2])));
+  $("trend").innerHTML=rows.map(([l,i,o])=>`<div class="col"><div class="pair"><i style="height:${Math.max(3,i/mx*100)}px;background:var(--mint)"></i><i style="height:${Math.max(3,o/mx*100)}px;background:var(--pink)"></i></div>${l}</div>`).join("");
+  const ce=Object.entries(r.cat).sort((a,b)=>b[1]-a[1]),tot=ce.reduce((a,x)=>a+x[1],0);
+  $("catBars").innerHTML=ce.length?ce.map(([k,v])=>{
+    const c=CATS.find(c=>c[0]===k)||["","✨","อื่นๆ"];
+    return `<div class="cb"><div><span>${c[1]} ${c[2]}</span><b>${fmt(v)} (${Math.round(v/tot*100)}%)</b></div><div class="bar"><b style="width:${v/tot*100}%;background:var(--pink)"></b></div></div>`;
+  }).join(""):'<div class="empty">ยังไม่มีรายจ่ายในช่วงนี้</div>';
+  const ie=Object.entries(r.src).sort((a,b)=>b[1]-a[1]),it=ie.reduce((a,x)=>a+x[1],0);
+  $("incBars").innerHTML=ie.length?ie.map(([k,v])=>{
+    const c=ICATS.find(c=>c[0]===k)||ICATS[ICATS.length-1];
+    return `<div class="cb"><div><span>${c[1]} ${c[2]}</span><b>${fmt(v)} (${Math.round(v/it*100)}%)</b></div><div class="bar"><b style="width:${v/it*100}%;background:var(--mint)"></b></div></div>`;
+  }).join(""):'<div class="empty">ยังไม่มีรายรับในช่วงนี้</div>';
+}
+$("ptabs").onclick=e=>{const b=e.target.closest("[data-per]");if(b){per=b.dataset.per;off=0;renderSum()}};
+$("pPrev").onclick=()=>{off--;renderSum()};
+$("pNext").onclick=()=>{if(off<0){off++;renderSum()}};
+document.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{
+  ["p1","p2","p3"].forEach(q=>$(q).hidden=q!==b.dataset.pg);
+  document.querySelectorAll("[data-pg]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  scrollTo(0,0);renderSum();renderCards();
+});
+let aiBusy=false;
+$("aiBtn").onclick=async()=>{
+  if(aiBusy)return;const out=$("aiOut");
+  let sm=null;try{sm=window.claude?await claude.use("sample"):null}catch(e){}
+  if(!sm){out.textContent="ฟีเจอร์ AI ใช้ได้เมื่อเปิดผ่านลิงก์ claude.ai และล็อกอินอยู่";return}
+  const s=stats(),pr=(p,o)=>{const[a,b]=rng(p,o),r=agg(+a,+b);return `รายรับ ${R(r.inc)} รายจ่าย ${r.out} (ทั่วไป ${R(r.exp)} คืนยืม ${R(r.rep)}) ยืมเพิ่ม ${R(r.bor)} บัตรออก ${R(r.co)} บัตรเข้า ${R(r.ci)}`};
+  const[ma,mb]=rng("month",0),mr=agg(+ma,+mb);
+  const top=Object.entries(mr.cat).sort((x,y)=>y[1]-x[1]).slice(0,4).map(([k,v])=>`${(CATS.find(c=>c[0]===k)||[0,0,"อื่นๆ"])[2]} ${R(v)}`).join(", ")||"ไม่มี";
+  const prompt=`คุณเป็นผู้ช่วยการเงินสำหรับนักเรียน/นักศึกษา ให้คำแนะนำที่เหมาะกับวัยเรียน เช่น การแบ่งค่าขนมให้พอใช้ทั้งเดือน ข้อมูลของผู้ใช้ (หน่วยบาท):
+- วันที่: ${new Date().toLocaleDateString("th-TH")}
+- ยอดคงเหลือทั้งหมด: ${R(s.bal)} (เงินสด ${R(s.pm.cash)} เงินโอน ${R(s.pm.bank)} อื่นๆ ${R(s.pm.other)})
+- หนี้ยืมเงินห้องคงเหลือ: ${R(s.room)}
+- หนี้ยืมเงินคณะคงเหลือ: ${R(s.fac)}
+- ยอดบัตรเครดิตค้างจ่าย (ออก-เข้า): ${R(s.card)}
+- ยอดเงินในบัตรเดินทาง: Hop Card ${R(s.hop)}, Student MRTA ${R(s.mrt)}
+- วันนี้: ${pr("day",0)}
+- สัปดาห์นี้: ${pr("week",0)}
+- สัปดาห์ก่อน: ${pr("week",-1)}
+- เดือนนี้: ${pr("month",0)}
+- เดือนก่อน: ${pr("month",-1)}
+- หมวดรายจ่ายสูงสุดเดือนนี้: ${top}
+วิเคราะห์สถานะการเงินตอนนี้เป็นภาษาไทย กระชับ ไม่เกิน 10 บรรทัด แบ่งเป็น 3 หัวข้อ: ภาพรวม / จุดที่ควรระวัง / คำแนะนำ 3 ข้อ ใช้อีโมจิแทนสัญลักษณ์ markdown ห้ามใช้ ** หรือ # ห้ามแนะนำการลงทุนเฉพาะเจาะจง ถ้าข้อมูลน้อยให้บอกตรงๆ`;
+  aiBusy=true;$("aiBtn").disabled=true;out.textContent="กำลังวิเคราะห์… 🤔";
+  try{const r=await sm(prompt,{cache:false,onText:t=>{out.textContent=t.text}});out.textContent=r.text}
+  catch(err){out.textContent=err&&err.code==="not_granted"?"ยังไม่ได้อนุญาตให้ใช้ AI กดวิเคราะห์ใหม่แล้วเลือกอนุญาต":"วิเคราะห์ไม่สำเร็จ ลองใหม่อีกครั้ง"}
+  aiBusy=false;$("aiBtn").disabled=false;
+};
+function renderCards(){
+  const s=stats();
+  $("hopBal").textContent=fmt(s.hop);$("anyBal").textContent=fmt(s.any);$("mrBal").textContent=fmt(s.mrt);
+  const last=t=>"<b>เดินทางล่าสุด</b><br>"+(tx.filter(x=>x.type===t).slice(-3).reverse().map(x=>`${new Date(x.ts).toLocaleDateString("th-TH",{day:"numeric",month:"short"})} · ${esc(x.note)}${x.amount?" · "+fmt(x.amount)+usedTxt(x):x.type==="tripAny"?" · "+freeTxt(x):""}${x.saved?" · ประหยัด "+fmt(x.saved):""}`).join("<br>")||"ยังไม่มีการเดินทาง");
+  $("hopTrips").innerHTML=last("tripHop");$("mrTrips").innerHTML=last("tripMrt");$("bmTrips").innerHTML=last("tripBmta");$("anyTrips").innerHTML=last("tripAny");renderTravel();
+  let b=tx.filter(x=>x.type==="bmta").pop()||{};
+  const D=v=>new Date(v+"T00:00:00"),fd=d=>d.toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});
+  const t0=new Date();t0.setHours(0,0,0,0);
+  let en=null,st=null;
+  if(b.start){
+    st=D(b.start);en=new Date(st);en.setDate(en.getDate()+29);
+    if(t0>en){tx.push({id:Date.now()+"b",type:"bmta",paid:"",start:"",amount:0,note:"",cat:null,ts:Date.now()});persist();b={};en=st=null}
+  }
+  const lines=[];
+  if(b.paid)lines.push("จ่ายเงินเมื่อ "+fd(D(b.paid)));
+  if(st){lines.push("เริ่มใช้งาน "+fd(st)+" (วันที่ 1)");lines.push(t0<st?"ยังไม่ถึงวันเริ่มใช้งาน":"เหลืออีก "+(Math.round((en-t0)/864e5)+1)+" วัน (นับรวมวันนี้)")}
+  $("bmEnd").textContent=en?"ใช้ได้ถึง "+fd(en):"ยังไม่มีข้อมูล";
+  $("bmSub").innerHTML=lines.length?lines.join("<br>"):"กรอกวันที่แล้วกดบันทึกได้เลย";
+  if(document.activeElement!==$("bmPaid"))$("bmPaid").value=b.paid||"";
+  if(document.activeElement!==$("bmStart"))$("bmStart").value=b.start||"";
+  const PASS=270;let sv=0;
+  if(st){const e1=new Date(en);e1.setDate(e1.getDate()+1);sv=tx.filter(x=>x.type==="tripBmta"&&x.ts>=+st&&x.ts<+e1).reduce((q,x)=>q+(x.saved||0),0)}
+  $("bmSave").innerHTML=st?`ค่าเดินทางที่เทียบได้ ${R(sv)} / ${PASS} บาท<br>`+(sv>=PASS?`<span class="ok">ประหยัดไป ${fmt(sv-PASS)} 🎉</span>`:`<span class="neg">ขาดทุน ${fmt(PASS-sv)}</span>`):"ยังไม่ได้ตั้งวันเริ่มใช้งาน";
+  $("bmSaveBar").style.width=Math.min(100,sv/PASS*100)+"%";
+  const mm={};
+  tx.forEach(x=>{if(x.type==="tripBmta"){const d=new Date(x.ts),k=d.getFullYear()*100+d.getMonth();(mm[k]=mm[k]||{n:0,v:0,d}).n++;mm[k].v+=x.saved||0}});
+  $("bmMonths").innerHTML="<b>ประหยัดรายเดือน</b><br>"+(Object.keys(mm).sort((a,b)=>b-a).slice(0,6).map(k=>`${mm[k].d.toLocaleDateString("th-TH",{month:"long",year:"numeric"})} · ประหยัด ${fmt(mm[k].v)} (${mm[k].n} เที่ยว)`).join("<br>")||"ยังไม่มีประวัติ");
+}
+const TRV=[["all","ทั้งหมด"],["tripHop","Hop"],["tripBmta","BMTA"],["tripMrt","MRTA"],["tripBus","รถโดยสาร"],["tripBoat","เรือ"],["tripAny","Anywheel"]];
+let tf="all",tmo=0;
+function renderTravel(){
+  $("tTabs").innerHTML=TRV.map(f=>`<button class="tab" data-tf="${f[0]}" aria-pressed="${tf===f[0]}">${f[1]}</button>`).join("");
+  const[a,b]=rng("month",tmo);
+  const rows=tx.filter(x=>(/^trip/.test(x.type)||(x.type==="bmta"&&x.lost))&&x.ts>=+a&&x.ts<+b&&(tf==="all"||(x.type==="bmta"||(x.type==="tripBus"&&x.cat==="BMTA")?"tripBmta":x.type)===tf)).slice().reverse();
+  const tot=rows.reduce((q,x)=>q+x.amount,0);
+  $("tMonth").textContent=lab("month",tmo);$("tNext").style.opacity=tmo>=0?.35:1;
+  const svm=tx.filter(x=>x.type==="tripBmta"&&x.ts>=+a&&x.ts<+b).reduce((q,x)=>q+(x.saved||0),0);
+  $("tSum").textContent=`${rows.filter(x=>x.type!=="bmta").length} เที่ยว · ค่าโดยสารรวม ${fmt(tot)}`+((tf==="all"||tf==="tripBmta")&&svm>0?` · ประหยัดด้วยบัตร BMTA ${fmt(svm)}`:"");
+  $("tList").innerHTML=rows.length?rows.map(x=>{
+    const T=x.type==="bmta"?{bg:"var(--pink-s)",icon:"🆘",label:"บัตร BMTA หาย"}:TYPES[x.type];
+    return `<div class="item"><div class="ic" style="background:${T.bg}">${T.icon}</div><div class="t"><b>${T.label}</b><span>${esc(x.note)} · ${new Date(x.ts).toLocaleString("th-TH",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}${x.pay==="cash"?" · 💵":x.pay==="bank"?" · 📱":x.pay==="other"?" · ❔":x.pay==="none"&&x.amount&&x.type!=="tripAny"?" · ไม่หักเงิน":""}</span></div><div class="a${x.type==="tripBmta"?" ok":""}">${x.type==="tripBmta"?(x.saved?"ประหยัด "+fmt(x.saved):""):(x.amount?fmt(x.amount)+usedTxt(x):x.type==="tripAny"?freeTxt(x):"")}</div><button class="del" data-del="${x.id}" aria-label="ลบรายการ">🗑️</button></div>`;
+  }).join(""):'<div class="empty">ไม่มีรายการเดินทางในช่วงนี้</div>';
+}
+$("tTabs").onclick=e=>{const b=e.target.closest("[data-tf]");if(b){tf=b.dataset.tf;renderTravel()}};
+$("tPrev").onclick=()=>{tmo--;renderTravel()};
+$("tNext").onclick=()=>{if(tmo<0){tmo++;renderTravel()}};
+const S228=["โรงเรียนเทพศิรินทร์ นนทบุรี","ตรงข้ามโรงเรียนเทพศิรินทร์ นนทบุรี","สวนลุมพินี (One Bangkok)","BTS ศาลาแดง (->ตลาดบางบัวทอง)","BTS ศาลาแดง (->สวนลุมพินี)","ตรงข้ามโรงเรียนจรวยพรวิทยา","แยกตากสิน","เซ็นทรัล เวสต์เกต (ตลาดบางใหญ่)","เซ็นทรัล เวสต์เกต (->สวนลุมพินี)","โรงพยาบาลกรุงเทพคริสเตียน"];
+const S229=["โรงเรียนเทพศิรินทร์ นนทบุรี","เดอะมอลล์ บางแค","เซ็นทรัล เวสต์เกต (ตลาดบางใหญ่)","เซ็นทรัล เวสต์เกต (->เซ็นทรัล พระราม 2)","เซ็นทรัล พระราม 2"];
+const S101=["เดอะมอลล์ บางแค (ฝั่งวงแหวน)","ตลาดบางปะแก้ว","ตลาดบางปะกอก","แยกประชาอุทิศ"];
+const STOPS={"2-28":S228,"2-29":S229,"101":S101,"4-5":S101};
+function sugFor(inId,boxId){
+  const parts=$("note").value.replace(/สาย|\s/g,"").toLowerCase().split("/");
+  const key=parts.find(k=>STOPS[k]),box=$(boxId);
+  if(!key||!["tripBmta","tripBus","tripHop"].includes(cur)){box.innerHTML="";return}
+  const q=$(inId).value.trim().toLowerCase();
+  box.innerHTML=STOPS[key].filter(x=>{const l=x.toLowerCase();return l!==q&&(!q||l.startsWith(q))}).map(x=>`<button type="button" class="chip" data-sg="${inId}" data-v="${esc(x)}">${esc(x)}</button>`).join("");
+}
+function refreshSug(){sugFor("orig","origSug");sugFor("note2","note2Sug")}
+["note","orig","note2"].forEach(i=>$(i).addEventListener("input",refreshSug));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sg]");if(b){$(b.dataset.sg).value=b.dataset.v;refreshSug()}});
+let amtTouched=false;
+$("amt").addEventListener("input",()=>{amtTouched=true});
+$("mins").addEventListener("input",()=>{if(cur==="tripAny"&&!amtTouched){const m=+$("mins").value;$("amt").value=m>0?Math.ceil(m/30)*10:""}});
+let bkId=null;
+function askBike(ent){bkId=ent.id;$("bkInfo").textContent=`ค่าปั่น ${fmt(ent.amount)} · เลือกว่าจะหักจากช่องไหน`;$("bk").classList.add("on")}
+$("bkOpts").onclick=e=>{
+  const b=e.target.closest("[data-bk]");if(!b)return;
+  const t=tx.find(x=>x.id===bkId);if(t){t.pay=b.dataset.bk;persist()}
+  bkId=null;$("bk").classList.remove("on");render();
+  toast(b.dataset.bk==="none"?"บันทึกแล้ว (ไม่หักเงิน)":"บันทึกและหักเงินแล้ว 🚲");
+};
+function renderToday(){
+  const[a,b]=rng("day",0),r=agg(+a,+b);
+  $("todayLine").textContent=`☀️ วันนี้ใช้ไป ${fmt(r.out)} · รับ ${fmt(r.inc)}`;
+}
+let svId=null;
+function askSaved(ent){
+  svId=ent.id;
+  const m=/^\s*\w+\s*-\s*(\d{2})/.exec(ent.busno||""),g=m?m[1]:"";
+  const opts=["40","50","80"].includes(g)?[8,10]:g==="70"?[15,17,20,22,25,27]:[];
+  $("svInfo").textContent=ent.busno?`เลขข้างรถ ${ent.busno}`+(opts.length?"":" · ไม่ตรงกับกลุ่มที่ตั้งไว้ กรอกราคาเอง"):"ไม่ได้ใส่เลขข้างรถ · กรอกราคาเอง";
+  $("svChips").innerHTML=opts.map(v=>`<button type="button" class="chip" data-sv="${v}">฿${v}</button>`).join("");
+  $("svAmt").value="";$("svErr").textContent="";$("sv").classList.add("on");
+}
+function svDone(v){
+  const e=tx.find(x=>x.id===svId);
+  if(e){e.saved=v;persist()}
+  svId=null;$("sv").classList.remove("on");render();
+  toast(v>0?`ประหยัดไป ${fmt(v)} 🎉`:"บันทึกการเดินทางแล้ว");
+}
+$("svChips").onclick=e=>{const b=e.target.closest("[data-sv]");if(b)svDone(+b.dataset.sv)};
+$("svSave").onclick=()=>{const v=parseFloat($("svAmt").value);if(!(v>0)){$("svErr").textContent="ใส่ราคาที่มากกว่า 0 ก่อนนะ";return}svDone(Math.round(v*100)/100)};
+$("svSkip").onclick=()=>svDone(0);
+const bmSave=k=>{
+  const v=$(k==="paid"?"bmPaid":"bmStart").value;
+  if(!v){toast("เลือกวันที่ก่อนนะ");return}
+  const b=tx.filter(x=>x.type==="bmta").pop()||{};
+  tx.push({id:Date.now()+"b",type:"bmta",paid:k==="paid"?v:(b.paid||""),start:k==="start"?v:(b.start||""),amount:0,note:"",cat:null,ts:Date.now()});
+  persist();render();toast("บันทึกแล้ว 🎫");
+};
+$("bmPaidBtn").onclick=()=>bmSave("paid");$("bmStartBtn").onclick=()=>bmSave("start");
+let lt=null;
+$("bmLost").onclick=()=>{
+  const bt=$("bmLost");
+  if(!lt){bt.textContent="⚠️ กดอีกครั้งเพื่อยืนยัน";toast("กดปุ่มอีกครั้งภายใน 4 วินาที เพื่อรีเซ็ตบัตร");lt=setTimeout(()=>{lt=null;bt.textContent="🆘 บัตรหาย"},4000);return}
+  clearTimeout(lt);lt=null;bt.textContent="🆘 บัตรหาย";
+  const b=tx.filter(x=>x.type==="bmta").pop()||{};
+  const fd=v=>new Date(v+"T00:00:00").toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"});
+  const note="บัตรหาย · รีเซ็ตข้อมูลบัตรแล้ว"+(b.start?` (เดิมเริ่มใช้ ${fd(b.start)})`:"");
+  tx.push({id:Date.now()+"l",type:"bmta",lost:true,paid:"",start:"",amount:0,note,cat:null,ts:Date.now()});
+  persist();render();toast("บันทึกบัตรหายและรีเซ็ตแล้ว");
+};
+$("shUrl").value=sheetCfg.url||"";$("shKey").value=sheetCfg.secret||"";
+const shMsg=t=>{$("shMsg").textContent=t};
+async function shApply(){
+  const u=$("shUrl").value.trim(),k=$("shKey").value.trim();
+  if(!/^https:\/\/script\.google\.com\//.test(u)){shMsg("❌ URL ต้องขึ้นต้นด้วย https://script.google.com/");return false}
+  if(!k){shMsg("❌ ใส่รหัสลับก่อนนะ");return false}
+  sheetCfg={url:u,secret:k};try{localStorage.setItem(SK,JSON.stringify(sheetCfg))}catch(e){}
+  return true;
+}
+$("shSave").onclick=async()=>{
+  if(!await shApply())return;
+  shMsg("กำลังทดสอบการเชื่อมต่อ…");
+  try{await callSheet({action:"ping"});shMsg("✅ เชื่อมต่อสำเร็จ กด ‘ส่งข้อมูลทั้งหมดตอนนี้’ เพื่ออัปโหลดรายการที่มีอยู่");setSync("ok")}
+  catch(e){shMsg("❌ เชื่อมต่อไม่สำเร็จ: "+e.message+" (เช็ค URL, รหัสลับ และการ Deploy แบบ Anyone)");setSync("err",e.message)}
+};
+$("shTest").onclick=async()=>{
+  if(!sheetCfg.url&&!await shApply())return;
+  shMsg("กำลังทดสอบ…");
+  try{await callSheet({action:"ping"});shMsg("✅ เชื่อมต่อได้ปกติ")}catch(e){shMsg("❌ "+e.message)}
+};
+$("shPush").onclick=async()=>{
+  if(!sheetCfg.url&&!await shApply())return;
+  shMsg("กำลังส่งข้อมูล (ชีตสวยๆ ใช้เวลาสร้างสักครู่)…");
+  try{const j=await callSheet({action:"push",tx});sheetDirty=false;setSync("ok");shMsg(`✅ ส่งแล้ว ${j.count} รายการ`)}catch(e){shMsg("❌ "+e.message);setSync("err",e.message)}
+};
+let pullT=null;
+$("shPull").onclick=async()=>{
+  const b=$("shPull");
+  if(!sheetCfg.url&&!await shApply())return;
+  if(!pullT){b.textContent="กดอีกครั้งเพื่อยืนยัน";pullT=setTimeout(()=>{pullT=null;b.textContent="⬇️ ดึงข้อมูลจากชีต"},4000);return}
+  clearTimeout(pullT);pullT=null;b.textContent="⬇️ ดึงข้อมูลจากชีต";
+  shMsg("กำลังดึงข้อมูล…");
+  try{
+    const j=await callSheet({action:"pull"});
+    const m=new Map();tx.concat(j.tx||[]).forEach(x=>{if(x&&x.id)m.set(x.id,x)});
+    tx=[...m.values()].sort((a,b)=>a.ts-b.ts);persist();render();
+    shMsg(`✅ รวมข้อมูลจากชีตแล้ว (ตอนนี้มี ${tx.length} รายการ)`);
+  }catch(e){shMsg("❌ "+e.message)}
+};
+$("exBtn").onclick=()=>{
+  const rows=tx.filter(x=>x.type!=="reset"&&x.type!=="cfg").map(x=>({id:x.id,ts:x.ts,type:x.type,amount:x.amount||0,cat:x.cat||"",pay:x.pay||"",note:x.note||"",saved:x.saved||0,paid:x.paid||"",start:x.start||"",lost:!!x.lost}));
+  const o=$("exOut");o.value=JSON.stringify({app:"iiiponggg",v:1,tx:rows});
+  o.style.display="block";$("exCopy").style.display="inline-block";o.select();toast(`พร้อมส่งออก ${rows.length} รายการ`);
+};
+$("exCopy").onclick=async()=>{
+  const o=$("exOut");
+  try{await navigator.clipboard.writeText(o.value);toast("คัดลอกแล้ว 📋")}
+  catch(e){o.select();try{document.execCommand("copy");toast("คัดลอกแล้ว 📋")}catch(_){toast("กดค้างที่ช่องแล้วเลือกคัดลอกเองนะ")}}
+};
+const OPEN_T=["open","openExp","openRoom","openFac","openCard"];
+function openSetup(){
+  const g=(t,p)=>tx.filter(x=>x.type===t&&(!p||x.pay===p)).reduce((q,x)=>q+x.amount,0)||"";
+  $("stCash").value=g("open","cash");$("stBank").value=g("open","bank");$("stExp").value=g("openExp");
+  $("stRoom").value=g("openRoom");$("stFac").value=g("openFac");$("stCard").value=g("openCard");
+  $("stErr").textContent="";$("st").classList.add("on");
+}
+const markSetup=()=>{if(!tx.some(x=>x.type==="cfg"&&x.setup))tx.push({id:Date.now()+"cfg",type:"cfg",setup:true,amount:0,note:"",cat:null,ts:Date.now()})};
+$("stSkip").onclick=()=>{markSetup();persist();$("st").classList.remove("on")};
+$("stSave").onclick=()=>{
+  const v=id=>Math.max(0,Math.round((parseFloat($(id).value)||0)*100)/100);
+  const now=Date.now(),mk=(type,amount,pay)=>({id:now+type+Math.floor(Math.random()*999),type,amount,note:"",cat:null,pay:pay||"",ts:now});
+  tx=tx.filter(x=>!OPEN_T.includes(x.type));
+  [["open",v("stCash"),"cash"],["open",v("stBank"),"bank"],["openExp",v("stExp")],["openRoom",v("stRoom")],["openFac",v("stFac")],["openCard",v("stCard")]].forEach(a=>{if(a[1]>0)tx.push(mk(a[0],a[1],a[2]))});
+  markSetup();persist();$("st").classList.remove("on");render();toast("ตั้งค่าเริ่มต้นแล้ว 🏁");
+};
+$("stOpen").onclick=openSetup;
+setTimeout(()=>{if(!tx.length)openSetup()},1600);
+let rt=null;
+$("resetExp").onclick=()=>{
+  const b=$("resetExp");
+  if(!rt){b.textContent="กดอีกครั้งเพื่อยืนยัน";rt=setTimeout(()=>{rt=null;b.textContent="รีเซ็ตเป็น 0"},3500);return}
+  clearTimeout(rt);rt=null;b.textContent="รีเซ็ตเป็น 0";
+  tx.push({id:Date.now()+"r",type:"reset",amount:0,note:"",cat:null,ts:Date.now()});
+  persist();render();toast("รีเซ็ตรายจ่ายเป็น 0 แล้ว");
+};$("cancel").onclick=closeM;
+$("pig").onclick=()=>{hopPig();toast(["โอ๊ย จั๊กจี้ 🐽","ออมเยอะๆ นะ!","หมูหิวเหรียญแล้ว 🪙"][Math.floor(Math.random()*3)])};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM();if(e.key==="Enter"&&$("ov").classList.contains("on")&&e.target.tagName==="INPUT")save()});
+
+// theme
+function setTheme(m){document.documentElement.dataset.theme=m;$("theme").textContent=m==="dark"?"☀️":"🌙";try{localStorage.setItem(KEY+"-theme",m)}catch(e){}}
+let th=null;try{th=localStorage.getItem(KEY+"-theme")}catch(e){}
+setTheme(th||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+render();
+setSync(sheetCfg.url?(sheetDirty?"load":"ok"):"off");
+if(sheetCfg.url)setTimeout(pushSheet,800);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>

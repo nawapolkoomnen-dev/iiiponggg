@@ -1,0 +1,17 @@
+{
+  "name": "iiiponggg บันทึกรายรับ-รายจ่าย",
+  "short_name": "iiiponggg",
+  "description": "บันทึกรายรับ รายจ่าย เดินทาง และบันทึกลง Google Sheet",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff4f8",
+  "theme_color": "#ff8fb8",
+  "lang": "th",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
